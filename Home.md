@@ -7,18 +7,25 @@ The best use case is with a nodejs tcp client or server sending/receiving messsa
 
 How to install and use iso_8583
 
-Usage: For Bitmap Messaging
+ # Usage: For Bitmap Messaging
 
-Install from npm using
+##  Install from npm using
 
+```
 npm install --save iso_8583
 
-Import the library using:
+```
 
+##  Import the library using:
+
+```
 let iso_8583 = require('iso_8583')
+
+```
 
 To invoke the package initialize with the iso8583 json or object as argument. If the json contains any fields not defined in iso8583 or has no field 0, the error is returned in an object.
 
+```
 let testData = {
     "0": "0100",
     "2": "5413330",
@@ -43,49 +50,81 @@ let testData = {
     "123": "09010001000105010103040C010001"
 };
 
+```
+
+```
 let isopack = new iso_8583(isoJson)
+
+```
 
 The object initialized has the following methods:
 
 To get the mti as a string:
-
+```
 isopack.getMti()
+
+```
 
 returns a 4 byte buffer containing the mti
 
-To get the bitmaps in binary:
+##  To get the bitmaps in binary:
 
+```
 isopack.getBmpsBinary()
 
-returns a string
+```
+
+### returns a string 
+
+```
 111100100011110001000110110...
+
+```
 
 or an error object with error prop
 
-To get the bitmaps in hex:
+##  To get the bitmaps in hex:
 
+```
 isopack.getBitMapHex()
 
-returns a hexadecimal string
+```
+
+### returns a hexadecimal string 
+
+```
 f23c46c020e880000000000000000020
+
+```
 
 or an error object with error prop
 
 To get the assembled data:
 
+```
 isopack.assembleDataElements()
 
-returns an object with props data and length
+```
+
+### returns an object with props data and length 
+
+```
 07541333000000000000000200002101606.. 253
+
+```
 
 or an error object with error prop
 
-To save the hustle, you can get all this information in one object
+##  To save the hustle, you can get all this information in one object
 
+```
 isopack.getBmpPack()
+
+```
 
 returns
 
+```
 { mti: '0100',
   bitmapHex: 'f23c46c020e880000000000000000020',
   dataString: '07541333000000000000000200002101606071488931606070210251241111410030012345413330089020011D2512601079360805F313276764D4F424954494C44D6F6269746C6C204D65726368616E7420312030450303030204E4149524F4249204B452dataString04B4540403009010001000105010103040C010001',
@@ -93,21 +132,37 @@ returns
   lengthIndicator: [ '1', 17 ] }
 
 
-To get a buffer tcp message to send to the ISO 8584 Interface:
+```
 
+
+##  To get a buffer tcp message to send to the ISO 8584 Interface:
+
+```
 
 let bufferMessage = isopack.getBufferMessage();
 
-This returns a buffer containing the message or an object containing error message
+```
+
+### This returns a buffer containing the message or an object containing error message
+
+```
 <Buffer 01 11 30 31 30 30 f2 3c 46 c0 20 e8 80 00 00 00 00 00 00 00 00 20 30 37 35 34 ...
 
-To upuck a message from the interface, that always comes in a tcp stream/buffer
+```
 
+
+##  To upuck a message from the interface, that always comes in a tcp stream/buffer
 Just parse the incoming buffer or string to the method
 
+
+```
 let incoming = new isopack().getIsoJSON(incoming)
 
-This returns a json object of the message
+```
+
+### This returns a json object of the message
+
+```
 let testData = {
     "0": "0100",
     "2": "5413330",
@@ -132,24 +187,35 @@ let testData = {
     "123": "09010001000105010103040C010001"
 };
 
-Usage: For XML Messaging:
-To get xml from a json:
+```
 
+# Usage: For XML Messaging:
+## To get xml from a json:
 Initialize the iso object with the json as argument
 
+```
 let isoPack = new isoPack(testData)
 
+```
+
+```
 isoPack.getXMLString()
 
-returns a string of iso 8583 xml string
-To get json form the xml string
+```
 
+### returns a string of iso 8583 xml string
+
+## To get json form the xml string
 Initialize with no argument
 
+```$xslt
 let isoPack = new isoPack()
- 
+
+```
+
 parse the string to the method to get the iso json
 
+```$xslt
 let xmlTets = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<Iso8583PostXml>\n' +
     '<MsgType>0200</MsgType>\n' +
@@ -184,8 +250,14 @@ let xmlTets = '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<Field_127_020>20100604</Field_127_020>\n' +
     '</Fields>\n' +
     '</Iso8583PostXml>'
- 
+
+```
+
+```$xslt
 isoPack.getJsonFromXml(xmlTets)
- 
-returns a json object or an error object
-Thanks, Have Fun
+
+```
+
+### returns a json object or an error object
+
+# Thanks, Have Fun
