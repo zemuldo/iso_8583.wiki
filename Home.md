@@ -5,9 +5,7 @@ Welcome to the hows of iso_8583
 iso_8583 is available as an npm package here https://www.npmjs.com/package/iso_8583
 The best use case is with a nodejs tcp client or server sending/receiving messsages to/from an ISO 8583 interface
 
-How to install and use iso_8583
-
-# iso_8583
+# How to install and use iso_8583
 
 This is a javascript library that does message conversion between a system and an interface that accepts iso8583 message requests and send [ISO 8583 Financial transaction card originated messages](https://en.wikipedia.org/wiki/ISO_8583) responses.
 
