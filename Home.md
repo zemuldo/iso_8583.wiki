@@ -7,7 +7,13 @@ The best use case is with a nodejs tcp client or server sending/receiving messsa
 
 How to install and use iso_8583
 
- # Usage: For Bitmap Messaging
+# iso_8583
+
+This is a javascript library that does message conversion between a system and an interface that accepts iso8583 message requests and send [ISO 8583 Financial transaction card originated messages](https://en.wikipedia.org/wiki/ISO_8583) responses.
+
+ [More info here about iso 8583 standard is here](https://en.wikipedia.org/wiki/ISO_8583)
+
+# Usage: For Bitmap Messaging
 
 ##  Install from npm using
 
@@ -19,36 +25,45 @@ npm install --save iso_8583
 ##  Import the library using:
 
 ```
-let iso_8583 = require('iso_8583')
+let isopack = require('iso_8583')
 
 ```
-
-To invoke the package initialize with the iso8583 json or object as argument. If the json contains any fields not defined in iso8583 or has no field 0, the error is returned in an object.
+#NOTE !IMPORTANT
+The library extends fields 127 and fields 127.25 to their sub fields.    
+If you are handling a json with field 127 or 127.25 as one string, the bitmap must be 16 character string then a 4 digit number indicating the length    
+In the above case the library will expand them.    
+If they are already broken down to subfields, nothing changes.    
+To invoke the package initialize with the iso8583 json or object as argument. If the json contains any fields not defined in iso8583 or has no field 0, the error is returned in an object.    
+If you want to handle xml iso 8583 messages, the usage is described down there.    
+#END OF NOTE
 
 ```
 let testData = {
     "0": "0100",
-    "2": "5413330",
+    "2": "4761739001010119",
     "3": "000000",
-    "4": "000000002000",
-    "7": "0210160607",
-    "11": "148893",
-    "12": "160607",
-    "13": "0210",
-    "14": "2512",
+    "4": "000000005000",
+    "7": "0911131411",
+    "12": "131411",
+    "13": "0911",
+    "14": "2212",
     "18": "4111",
-    "22": "141",
-    "23": "003",
+    "22": "051",
+    "23": "001",
     "25": "00",
     "26": "12",
-    "35": "5413330089020011D2512601079360805F",
-    "41": "31327676",
-    "42": "4D4F424954494C4",
+    "32": "423935",
+    "33": "111111111",
+    "35": "4761739001010119D22122011758928889",
+    "41": "12345678",
+    "42": "MOTITILL_000001",
     "43": "My Termianl Business                    ",
     "49": "404",
-    "45": "0303030204E4149524F4249204B452dataString04B45",
-    "123": "09010001000105010103040C010001"
-};
+    "52": "7434F67813BAE545",
+    "56": "1510",
+    "123": "91010151134C101",
+    "127": "000000800000000001927E1E5F7C0000000000000000500000000000000014A00000000310105C000128FF0061F379D43D5AEEBC8002800000000000000001E0302031F000203001406010A03A09000008CE0D0C840421028004880040417091180000014760BAC24959"
+}
 
 ```
 
@@ -58,6 +73,15 @@ let isopack = new iso_8583(isoJson)
 ```
 
 The object initialized has the following methods:
+
+To validate the iso message
+
+```
+isopack.validateMessage()
+
+```
+
+returns true for valid message or error
 
 To get the mti as a string:
 ```
@@ -74,7 +98,7 @@ isopack.getBmpsBinary()
 
 ```
 
-### returns a string 
+### returns a string
 
 ```
 111100100011110001000110110...
@@ -83,57 +107,25 @@ isopack.getBmpsBinary()
 
 or an error object with error prop
 
-##  To get the bitmaps in hex:
+##  To get the bitmaps in hex for fields 0-127, fields 127 extensions and  fields 127.25 extensions
 
 ```
 isopack.getBitMapHex()
+isopack.getBitMapHex_127_ext()
+isopack.getBitMapHex_127_ext_25()
 
 ```
 
-### returns a hexadecimal string 
+### returns a hexadecimal string
 
 ```
-f23c46c020e880000000000000000020
-
-```
-
-or an error object with error prop
-
-To get the assembled data:
-
-```
-isopack.assembleDataElements()
-
-```
-
-### returns an object with props data and length 
-
-```
-07541333000000000000000200002101606.. 253
+f23c46c1a8e091000000000000000022
+8000008000000000
+fe1e5f7c00000000
 
 ```
 
 or an error object with error prop
-
-##  To save the hustle, you can get all this information in one object
-
-```
-isopack.getBmpPack()
-
-```
-
-returns
-
-```
-{ mti: '0100',
-  bitmapHex: 'f23c46c020e880000000000000000020',
-  dataString: '07541333000000000000000200002101606071488931606070210251241111410030012345413330089020011D2512601079360805F313276764D4F424954494C44D6F6269746C6C204D65726368616E7420312030450303030204E4149524F4249204B452dataString04B4540403009010001000105010103040C010001',
-  length: 273,
-  lengthIndicator: [ '1', 17 ] }
-
-
-```
-
 
 ##  To get a buffer tcp message to send to the ISO 8584 Interface:
 
@@ -259,5 +251,8 @@ isoPack.getJsonFromXml(xmlTets)
 ```
 
 ### returns a json object or an error object
+
+There are other cool stuff like isoPack.attachTimeStamp() which adds times stamps to field 7,12,13, plus more
+When working with xml, first change the xml to json then validate.
 
 # Thanks, Have Fun
